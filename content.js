@@ -323,63 +323,107 @@
     style.id = STYLE_ID;
     style.textContent = `
       #${TOGGLE_ID} {
-        align-items: center;
-        background: rgba(224, 244, 255, 0.96);
-        border: 1px solid rgba(54, 151, 216, 0.48);
-        border-radius: 8px;
-        color: #0b4f79;
+        --wwe-ink: #223b33;
+        --wwe-muted: #52665f;
+        --wwe-edge: #a4b9af;
+        --wwe-field: #f7fbf8;
+        --wwe-accent: #087958;
+        --wwe-selected: #d7eee3;
+        --wwe-warning: #744f17;
+        color-scheme: light;
+        color: var(--wwe-ink);
         display: inline-flex;
+        align-items: center;
         flex-wrap: wrap;
-        font: 600 12px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        gap: 8px;
-        margin: 0 6px;
-        max-width: min(520px, 45vw);
-        padding: 6px 8px;
-        user-select: none;
+        font: 500 12px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        gap: 4px 8px;
+        margin: 4px 6px;
+        max-width: calc(100% - 12px);
       }
 
-      #${TOGGLE_ID} label {
+      body.dark #${TOGGLE_ID}, :root.dark #${TOGGLE_ID},
+      [data-theme="dark"] #${TOGGLE_ID} {
+        --wwe-ink: #e4eee9;
+        --wwe-muted: #b0c2ba;
+        --wwe-edge: #587168;
+        --wwe-field: #172620;
+        --wwe-accent: #72dfae;
+        --wwe-selected: #203d32;
+        --wwe-warning: #edcc91;
+        color-scheme: dark;
+      }
+
+      #${TOGGLE_ID} .wwe-caption {
+        color: var(--wwe-muted);
+        font-weight: 650;
+      }
+
+      #${TOGGLE_ID} .wwe-switch,
+      #${TOGGLE_ID} summary {
         align-items: center;
+        border: 1px solid var(--wwe-edge);
+        border-radius: 999px;
+        cursor: pointer;
         display: inline-flex;
-        gap: 4px;
+        gap: 5px;
+        min-height: 26px;
+        box-sizing: border-box;
+        padding: 2px 8px;
+        user-select: none;
         white-space: nowrap;
       }
 
+      #${TOGGLE_ID} .wwe-switch:has(input:checked),
+      #${TOGGLE_ID} details[open] > summary {
+        background: var(--wwe-selected);
+        border-color: var(--wwe-accent);
+      }
+
       #${TOGGLE_ID} input[type="checkbox"] {
-        accent-color: #178bd0;
-        height: 14px;
+        accent-color: var(--wwe-accent);
+        height: 12px;
         margin: 0;
-        width: 14px;
+        width: 12px;
+      }
+
+      #${TOGGLE_ID} details[open] {
+        flex: 1 1 100%;
+        order: 1;
+      }
+
+      #${TOGGLE_ID} summary::-webkit-details-marker { display: none; }
+      #${TOGGLE_ID} summary::before { content: "▸"; }
+      #${TOGGLE_ID} details[open] > summary::before { content: "▾"; }
+
+      #${TOGGLE_ID} .wwe-key-field {
+        display: block;
+        margin-block-start: 4px;
+        max-width: 260px;
       }
 
       #${TOGGLE_ID} input[type="password"] {
-        background: #ffffff;
-        border: 1px solid rgba(54, 151, 216, 0.38);
+        background: var(--wwe-field);
+        border: 1px solid var(--wwe-edge);
         border-radius: 6px;
-        color: #143044;
-        font: 500 12px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        min-width: 150px;
-        outline: none;
-        padding: 5px 7px;
-        width: 220px;
+        color: var(--wwe-ink);
+        font: inherit;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        width: 100%;
       }
 
-      #${TOGGLE_ID} input[type="password"]:focus {
-        border-color: rgba(23, 139, 208, 0.9);
-        box-shadow: 0 0 0 2px rgba(23, 139, 208, 0.16);
+      #${TOGGLE_ID} :is(input, summary):focus-visible {
+        outline: 2px solid var(--wwe-accent);
+        outline-offset: 2px;
       }
 
       #${TOGGLE_ID} [data-wwe-control="default-key-warning"] {
-        background: #fff0c2;
-        border-radius: 4px;
-        color: #614300;
-        padding: 4px;
+        color: var(--wwe-warning);
       }
 
       [${ENCRYPTED_BUBBLE_ATTR}="true"] {
-        outline: 2px solid rgba(54, 151, 216, 0.62) !important;
-        outline-offset: 2px !important;
-        box-shadow: 0 0 0 1px rgba(54, 151, 216, 0.18) inset !important;
+        outline: 1px solid #2ba577 !important;
+        outline-offset: 1px !important;
       }
     `;
     document.documentElement.appendChild(style);
@@ -395,7 +439,7 @@
     const usingDefault = secret === DEFAULT_KEY;
     encryptCheckbox.checked = isEncryptionEnabledForCurrentChat();
     decryptCheckbox.checked = isDecryptionEnabledForCurrentChat();
-    defaultKeyWarning.hidden = !usingDefault;
+    defaultKeyWarning.hidden = !usingDefault || !(encryptCheckbox.checked || decryptCheckbox.checked);
     if (document.activeElement !== secretInput) {
       secretInput.value = usingDefault ? "" : secret;
     }
@@ -417,26 +461,36 @@
     if (!toggleHost || !document.body.contains(toggleHost)) {
       toggleHost = document.createElement("div");
       toggleHost.id = TOGGLE_ID;
-      toggleHost.title = "WhatsApp encryption controls for this chat";
+      toggleHost.setAttribute("role", "group");
+      toggleHost.setAttribute("aria-label", "Encryption for this chat");
       toggleHost.innerHTML = `
-        <label title="Encrypt outgoing messages in this chat">
+        <span class="wwe-caption">This chat</span>
+        <label class="wwe-switch" title="Encrypt outgoing messages in this chat">
           <input data-wwe-control="encrypt" type="checkbox" aria-label="Encrypt this chat">
           <span>Encrypt</span>
         </label>
-        <label title="Show decrypted text for encrypted messages in this chat">
+        <label class="wwe-switch" title="Show decrypted text for encrypted messages in this chat">
           <input data-wwe-control="decrypt" type="checkbox" aria-label="Decrypt this chat">
           <span>Decrypt</span>
         </label>
-        <input data-wwe-control="secret" type="password" aria-label="Custom encryption key for this chat" placeholder="Custom shared key (optional)" autocomplete="off">
-        <span data-wwe-control="default-key-warning" title="When Encrypt is enabled, a blank key uses the same built-in key on every installation.">Public default key — not private</span>
+        <details>
+          <summary>Key</summary>
+          <label class="wwe-key-field">
+            Custom shared key
+            <input data-wwe-control="secret" type="password" placeholder="Blank uses the public key" autocomplete="off">
+          </label>
+        </details>
+        <span data-wwe-control="default-key-warning" hidden>Public key · not private</span>
       `;
       toggleHost.addEventListener("click", (event) => event.stopPropagation());
       toggleHost.addEventListener("keydown", (event) => event.stopPropagation());
       toggleHost.querySelector('[data-wwe-control="encrypt"]').addEventListener("change", (event) => {
         setEncryptionEnabledForCurrentChat(event.target.checked);
+        updateToggleState();
       });
       toggleHost.querySelector('[data-wwe-control="decrypt"]').addEventListener("change", (event) => {
         setDecryptionEnabledForCurrentChat(event.target.checked);
+        updateToggleState();
         syncEncryptedMessages(document);
       });
       const secretInput = toggleHost.querySelector('[data-wwe-control="secret"]');
@@ -454,6 +508,7 @@
       targetParent.insertBefore(toggleHost, targetParent.firstChild);
     }
 
+    if (chatChanged) toggleHost.querySelector("details").open = false;
     updateToggleState();
     if (chatChanged) syncEncryptedMessages(document);
   }

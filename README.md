@@ -10,6 +10,12 @@ An unofficial browser extension that adds a shared-secret layer on top of WhatsA
 
 **Firefox 140+:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs disappear on restart. For permanent installation on release Firefox, build a ZIP and submit it to Mozilla for signing (unlisted/self-distributed is an option).
 
+### Share with a friend on Chrome without Developer mode
+
+Run `./package-extension.ps1` in PowerShell and upload the generated `dist/whatsapp-web-encrypt-<version>.zip` to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Under **Distribution**, choose **Private** and add your friend's Google account as a trusted tester. After Google approves the submission, share the store link. Your friend signs in with that Google account and clicks **Add to Chrome**.
+
+Use **Unlisted** only if anyone with the link may install it. A ZIP or `.crx` sent directly is not a Developer-mode-free installer for ordinary Chrome on Windows. The private GitHub repository does not need to be made public. See [Chrome's distribution documentation](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+
 ## Files: photos, videos, and audio
 
 1. Both people install the extension and agree on a strong, unique file passphrase outside the WhatsApp conversation. Don't reuse it in the chat key field. A password-manager-generated secret or several randomly selected words is preferable to a personal phrase.
@@ -23,8 +29,8 @@ The file tool runs on an extension page, not inside WhatsApp. It does not store 
 
 ## Text messages
 
-- Enter the same private key in each person's chat controls and click out of the key field to save. Turn on **Encrypt** before sending and **Decrypt** to display marked text. A blue outline marks encrypted messages. The settings are remembered per chat on that installation.
-- With **Encrypt** on and the key field blank, the extension uses the same built-in key on every installation. The recipient should also leave the key field blank and turn on **Decrypt**. A configured custom key takes precedence. The chat shows **Public default key — not private** when the fallback is selected. Anyone who gets a copy of the extension can read the built-in key; do not rely on it for privacy. This does not change `WWE1` compatibility or the file tool's separate passphrase requirement.
+- In each person's chat, expand **Key** to enter the same private key and click out of the field to save. Turn on **Encrypt** before sending and **Decrypt** to display marked text. A green outline marks encrypted messages. The settings are remembered per chat on that installation; the extension icon opens the separate file tool.
+- With **Encrypt** on and the key field blank, the extension uses the same built-in key on every installation. The recipient should also leave the key field blank and turn on **Decrypt**. A configured custom key takes precedence. The chat shows **Public key · not private** when either toggle is on and the fallback is selected. Anyone who gets a copy of the extension can read the built-in key; do not rely on it for privacy. This does not change `WWE1` compatibility or the file tool's separate passphrase requirement.
 - **The text tool is weaker than the file tool:** it puts the key and plaintext in the WhatsApp Web page, uses page-local storage, and matches chat titles. Page scripts can read the key and plaintext, duplicate titles may share settings, and WhatsApp updates can break send detection. Test with non-sensitive text after updates. If WhatsApp Web itself is in your threat model, don't use the text tool for sensitive messages.
 - Neither feature verifies who sent a message independently of the shared secret. There is no forward secrecy: someone who later gets the secret can decrypt retained ciphertext. Keep it out of WhatsApp messages, repository files, and screenshots.
 
