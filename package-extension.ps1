@@ -1,5 +1,7 @@
 param(
-    [string]$OutputDir = "dist"
+    [string]$OutputDir = "dist",
+    [ValidateSet("Chrome", "Firefox")]
+    [string]$Browser = "Chrome"
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,6 +11,9 @@ $manifestPath = Join-Path $root "manifest.json"
 $manifest = Get-Content -Raw $manifestPath | ConvertFrom-Json
 $version = $manifest.version
 $name = "whatsapp-web-encrypt-$version"
+if ($Browser -eq "Firefox") {
+    $name += "-firefox"
+}
 $staging = Join-Path $root "$OutputDir\staging-$name"
 $zipPath = Join-Path $root "$OutputDir\$name.zip"
 
@@ -35,6 +40,15 @@ $files = @(
 
 foreach ($file in $files) {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $staging $file) -Recurse
+}
+
+if ($Browser -eq "Firefox") {
+    # Disclose user-initiated encrypted message delivery via WhatsApp Web to AMO.
+    $manifest.browser_specific_settings.gecko.data_collection_permissions.required = @("personalCommunications")
+    $manifest.browser_specific_settings | Add-Member -NotePropertyName gecko_android -NotePropertyValue @{ strict_min_version = "142.0" }
+    $manifest | Add-Member -NotePropertyName incognito -NotePropertyValue "not_allowed"
+    $json = $manifest | ConvertTo-Json -Depth 20
+    [System.IO.File]::WriteAllText((Join-Path $staging "manifest.json"), $json, [System.Text.UTF8Encoding]::new($false))
 }
 
 Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath -Force

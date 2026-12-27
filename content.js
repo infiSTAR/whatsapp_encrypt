@@ -235,7 +235,9 @@
     if (inserted && (await waitForComposerText(composer, text, 400))) return true;
 
     await clearComposer(composer);
-    composer.innerHTML = `<p>${text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)}</p>`;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    composer.replaceChildren(paragraph);
     dispatchComposerInput(composer, "insertFromPaste");
     return waitForComposerText(composer, text, 400);
   }

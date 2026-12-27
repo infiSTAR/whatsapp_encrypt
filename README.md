@@ -20,7 +20,13 @@ The demo chat uses fictional data. The extension generates the ciphertext and de
 
 **Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. Reload `https://web.whatsapp.com`. After updating the project, reload both the extension and the WhatsApp Web tab.
 
-**Firefox 140+:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs disappear on restart. For permanent installation on release Firefox, build a ZIP and submit it to Mozilla for signing (unlisted/self-distributed is an option).
+**Firefox desktop 140+:** Build the Firefox ZIP using `./package-extension.ps1 -Browser Firefox`, then open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated ZIP. Temporary installs disappear on restart. The Firefox package does not run in private windows. Firefox for Android is not a tested release target.
+
+### Mozilla Add-ons distribution
+
+Upload `dist/whatsapp-web-encrypt-<version>-firefox.zip` in the [Mozilla Add-ons Developer Hub](https://addons.mozilla.org/developers/addon/submit/distribution). Choose **On this site** for public distribution and select **Firefox** (desktop). Mozilla signs the add-on; after publication, users can install it from the store without developer mode. Use the [privacy policy](PRIVACY.md) and the [demo screenshots](docs/screenshots) for the listing. The Firefox package declares `personalCommunications` because the add-on triggers delivery of encrypted chat text via WhatsApp Web at the user's request; it does not collect messages for the developer.
+
+For reviewer testing, open a linked WhatsApp Web session, set a custom key in a test chat, turn on **Encrypt**, and send a non-sensitive test message. With **Decrypt** off it should show a `WWE1` payload; turning it on should display the original. The toolbar's separate file tool can be tested without signing in to WhatsApp: encrypt a small sample file, then decrypt the resulting `.wwe` with the same passphrase and compare it with the original.
 
 ### Chrome Web Store distribution
 
