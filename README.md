@@ -4,17 +4,19 @@
 
 An unofficial browser extension that adds a shared-secret layer on top of WhatsApp Web. Use it with someone you can exchange a secret with in person or through a separate trusted channel. It is not affiliated with WhatsApp or Meta. This is a prototype, not an audited security product.
 
+[Privacy policy / Datenschutzerklärung](PRIVACY.md)
+
 ## Install on desktop
 
 **Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. Reload `https://web.whatsapp.com`. After updating the project, reload both the extension and the WhatsApp Web tab.
 
 **Firefox 140+:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs disappear on restart. For permanent installation on release Firefox, build a ZIP and submit it to Mozilla for signing (unlisted/self-distributed is an option).
 
-### Share with a friend on Chrome without Developer mode
+### Chrome Web Store distribution
 
-Run `./package-extension.ps1` in PowerShell and upload the generated `dist/whatsapp-web-encrypt-<version>.zip` to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Under **Distribution**, choose **Private** and add your friend's Google account as a trusted tester. After Google approves the submission, share the store link. Your friend signs in with that Google account and clicks **Add to Chrome**.
+Once a release is listed in the Chrome Web Store, users can install it from the store without Developer mode. A ZIP or `.crx` sent directly is not a Developer-mode-free installer for ordinary Chrome on Windows.
 
-Use **Unlisted** only if anyone with the link may install it. A ZIP or `.crx` sent directly is not a Developer-mode-free installer for ordinary Chrome on Windows. The private GitHub repository does not need to be made public. See [Chrome's distribution documentation](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+To prepare a submission, run `./package-extension.ps1` in PowerShell and upload the generated `dist/whatsapp-web-encrypt-<version>.zip` to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The repository's visibility and the store listing's visibility are independent. See [Chrome's distribution documentation](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
 ## Files: photos, videos, and audio
 
