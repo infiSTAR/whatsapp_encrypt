@@ -6,6 +6,16 @@ An unofficial browser extension that adds a shared-secret layer on top of WhatsA
 
 [Privacy policy / Datenschutzerklärung](PRIVACY.md)
 
+## Screenshots
+
+| Decrypt off | Decrypt on |
+| --- | --- |
+| ![Demo chat showing the encrypted WWE1 message](docs/screenshots/chat-encrypted.png) | ![The same demo chat showing the decrypted message](docs/screenshots/chat-decrypted.png) |
+
+The demo chat uses fictional data. The extension generates the ciphertext and decrypts the same message when **Decrypt** is turned on.
+
+![File encryption tool with file and passphrase fields](docs/screenshots/file-tool.png)
+
 ## Install on desktop
 
 **Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. Reload `https://web.whatsapp.com`. After updating the project, reload both the extension and the WhatsApp Web tab.
