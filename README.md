@@ -24,7 +24,7 @@ The file tool runs on an extension page, not inside WhatsApp. It does not store 
 ## Text messages
 
 - Enter the same private key in each person's chat controls and click out of the key field to save. Turn on **Encrypt** before sending and **Decrypt** to display marked text. A blue outline marks encrypted messages. The settings are remembered per chat on that installation.
-- New encrypted text cannot use the old hardcoded demo key. Older demo messages can still decode when the chat key is blank; treat them as non-confidential. The existing `WWE1` wire format is unchanged.
+- With **Encrypt** on and the key field blank, the extension uses the same built-in key on every installation. The recipient should also leave the key field blank and turn on **Decrypt**. A configured custom key takes precedence. The chat shows **Public default key — not private** when the fallback is selected. Anyone who gets a copy of the extension can read the built-in key; do not rely on it for privacy. This does not change `WWE1` compatibility or the file tool's separate passphrase requirement.
 - **The text tool is weaker than the file tool:** it puts the key and plaintext in the WhatsApp Web page, uses page-local storage, and matches chat titles. Page scripts can read the key and plaintext, duplicate titles may share settings, and WhatsApp updates can break send detection. Test with non-sensitive text after updates. If WhatsApp Web itself is in your threat model, don't use the text tool for sensitive messages.
 - Neither feature verifies who sent a message independently of the shared secret. There is no forward secrecy: someone who later gets the secret can decrypt retained ciphertext. Keep it out of WhatsApp messages, repository files, and screenshots.
 
@@ -56,7 +56,7 @@ node --test tests/*.test.mjs
 .\package-extension.ps1
 ```
 
-Use Node.js 24 for the tests. The ZIP is written to `dist/`. Before relying on the extension, do a two-account smoke test with disposable photos, videos, and audio: send each as a `.wwe` document and compare the recovered bytes with the original. Check that wrong passphrases yield no download and that an enabled text chat without a key does not send plaintext.
+Use Node.js 24 for the tests. The ZIP is written to `dist/`. Before relying on the extension, do a two-account smoke test with disposable photos, videos, and audio: send each as a `.wwe` document and compare the recovered bytes with the original. Check that wrong passphrases yield no download and that a blank-key text chat with **Encrypt** on sends a `WWE1` payload, not plaintext.
 
 ### Priorities
 

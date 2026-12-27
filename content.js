@@ -14,7 +14,7 @@
   const DECRYPT_STATE_PREFIX = "wwe-chat-decrypt-enabled:";
   const CHAT_SECRET_PREFIX = "wwe-chat-secret:";
 
-  // For decrypting old demo messages only. This value is public.
+  // Shared text-only fallback. Keep the legacy value for compatibility; it is not private.
   const DEFAULT_KEY = "replace-me-with-a-real-shared-secret-before-using";
   const KEY_SALT = "web-whatsapp-encrypt-static-salt-v1";
 
@@ -83,7 +83,7 @@
   }
 
   async function encryptText(plainText, secret) {
-    if (!secret || secret === DEFAULT_KEY) throw new Error("Set a private chat key before sending encrypted text.");
+    if (!secret) throw new Error("No text encryption key is available.");
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await getKey(secret);
     const encrypted = new Uint8Array(
@@ -369,6 +369,13 @@
         box-shadow: 0 0 0 2px rgba(23, 139, 208, 0.16);
       }
 
+      #${TOGGLE_ID} [data-wwe-control="default-key-warning"] {
+        background: #fff0c2;
+        border-radius: 4px;
+        color: #614300;
+        padding: 4px;
+      }
+
       [${ENCRYPTED_BUBBLE_ATTR}="true"] {
         outline: 2px solid rgba(54, 151, 216, 0.62) !important;
         outline-offset: 2px !important;
@@ -383,11 +390,14 @@
     const encryptCheckbox = toggleHost.querySelector('[data-wwe-control="encrypt"]');
     const decryptCheckbox = toggleHost.querySelector('[data-wwe-control="decrypt"]');
     const secretInput = toggleHost.querySelector('[data-wwe-control="secret"]');
+    const defaultKeyWarning = toggleHost.querySelector('[data-wwe-control="default-key-warning"]');
+    const secret = getCurrentChatSecret();
+    const usingDefault = secret === DEFAULT_KEY;
     encryptCheckbox.checked = isEncryptionEnabledForCurrentChat();
     decryptCheckbox.checked = isDecryptionEnabledForCurrentChat();
+    defaultKeyWarning.hidden = !usingDefault;
     if (document.activeElement !== secretInput) {
-      const secret = getCurrentChatSecret();
-      secretInput.value = secret === DEFAULT_KEY ? "" : secret;
+      secretInput.value = usingDefault ? "" : secret;
     }
   }
 
@@ -417,7 +427,8 @@
           <input data-wwe-control="decrypt" type="checkbox" aria-label="Decrypt this chat">
           <span>Decrypt</span>
         </label>
-        <input data-wwe-control="secret" type="password" aria-label="Encryption key for this chat" placeholder="Set a private shared key" autocomplete="off">
+        <input data-wwe-control="secret" type="password" aria-label="Custom encryption key for this chat" placeholder="Custom shared key (optional)" autocomplete="off">
+        <span data-wwe-control="default-key-warning" title="When Encrypt is enabled, a blank key uses the same built-in key on every installation.">Public default key — not private</span>
       `;
       toggleHost.addEventListener("click", (event) => event.stopPropagation());
       toggleHost.addEventListener("keydown", (event) => event.stopPropagation());
@@ -434,6 +445,7 @@
       secretInput.addEventListener("change", () => {
         if (editingChat !== getChatStorageId()) return;
         setCurrentChatSecret(secretInput.value);
+        updateToggleState();
         syncEncryptedMessages(document);
       });
     }
@@ -469,10 +481,6 @@
 
     const chat = getChatStorageId();
     const secret = getCurrentChatSecret();
-    if (!isMarked(text) && secret === DEFAULT_KEY) {
-      window.alert("Set a private chat key before sending encrypted text. The message was not sent.");
-      return;
-    }
     sendInProgress = true;
     const sameComposer = () => getChatStorageId() === chat && getComposer() === composer && getCurrentChatSecret() === secret;
     try {
