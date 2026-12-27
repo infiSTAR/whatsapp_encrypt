@@ -324,12 +324,10 @@
     style.textContent = `
       #${TOGGLE_ID} {
         --wwe-ink: #223b33;
-        --wwe-muted: #52665f;
         --wwe-edge: #a4b9af;
         --wwe-field: #f7fbf8;
         --wwe-accent: #087958;
         --wwe-selected: #d7eee3;
-        --wwe-warning: #744f17;
         color-scheme: light;
         color: var(--wwe-ink);
         display: inline-flex;
@@ -344,18 +342,11 @@
       body.dark #${TOGGLE_ID}, :root.dark #${TOGGLE_ID},
       [data-theme="dark"] #${TOGGLE_ID} {
         --wwe-ink: #e4eee9;
-        --wwe-muted: #b0c2ba;
         --wwe-edge: #587168;
         --wwe-field: #172620;
         --wwe-accent: #72dfae;
         --wwe-selected: #203d32;
-        --wwe-warning: #edcc91;
         color-scheme: dark;
-      }
-
-      #${TOGGLE_ID} .wwe-caption {
-        color: var(--wwe-muted);
-        font-weight: 650;
       }
 
       #${TOGGLE_ID} .wwe-switch,
@@ -417,10 +408,6 @@
         outline-offset: 2px;
       }
 
-      #${TOGGLE_ID} [data-wwe-control="default-key-warning"] {
-        color: var(--wwe-warning);
-      }
-
       [${ENCRYPTED_BUBBLE_ATTR}="true"] {
         outline: 1px solid #2ba577 !important;
         outline-offset: 1px !important;
@@ -434,12 +421,10 @@
     const encryptCheckbox = toggleHost.querySelector('[data-wwe-control="encrypt"]');
     const decryptCheckbox = toggleHost.querySelector('[data-wwe-control="decrypt"]');
     const secretInput = toggleHost.querySelector('[data-wwe-control="secret"]');
-    const defaultKeyWarning = toggleHost.querySelector('[data-wwe-control="default-key-warning"]');
     const secret = getCurrentChatSecret();
     const usingDefault = secret === DEFAULT_KEY;
     encryptCheckbox.checked = isEncryptionEnabledForCurrentChat();
     decryptCheckbox.checked = isDecryptionEnabledForCurrentChat();
-    defaultKeyWarning.hidden = !usingDefault || !(encryptCheckbox.checked || decryptCheckbox.checked);
     if (document.activeElement !== secretInput) {
       secretInput.value = usingDefault ? "" : secret;
     }
@@ -464,7 +449,6 @@
       toggleHost.setAttribute("role", "group");
       toggleHost.setAttribute("aria-label", "Encryption for this chat");
       toggleHost.innerHTML = `
-        <span class="wwe-caption">This chat</span>
         <label class="wwe-switch" title="Encrypt outgoing messages in this chat">
           <input data-wwe-control="encrypt" type="checkbox" aria-label="Encrypt this chat">
           <span>Encrypt</span>
@@ -480,7 +464,6 @@
             <input data-wwe-control="secret" type="password" placeholder="Blank uses the public key" autocomplete="off">
           </label>
         </details>
-        <span data-wwe-control="default-key-warning" hidden>Public key · not private</span>
       `;
       toggleHost.addEventListener("click", (event) => event.stopPropagation());
       toggleHost.addEventListener("keydown", (event) => event.stopPropagation());
