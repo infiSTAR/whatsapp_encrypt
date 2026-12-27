@@ -1,0 +1,65 @@
+# WhatsApp Web Encrypt
+
+![Green chat bubble with a lock](icons/chat-lock-48.png)
+
+An unofficial browser extension that adds a shared-secret layer on top of WhatsApp Web. Use it with someone you can exchange a secret with in person or through a separate trusted channel. It is not affiliated with WhatsApp or Meta. This is a prototype, not an audited security product.
+
+## Install on desktop
+
+**Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. Reload `https://web.whatsapp.com`. After updating the project, reload both the extension and the WhatsApp Web tab.
+
+**Firefox 140+:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary installs disappear on restart. For permanent installation on release Firefox, build a ZIP and submit it to Mozilla for signing (unlisted/self-distributed is an option).
+
+## Files: photos, videos, and audio
+
+1. Both people install the extension and agree on a strong, unique file passphrase outside the WhatsApp conversation. Don't reuse it in the chat key field. A password-manager-generated secret or several randomly selected words is preferable to a personal phrase.
+2. Click the extension icon, then **Encrypt or decrypt a file**. Choose the file (up to **25 MiB**), enter and confirm the passphrase, and download the resulting `.wwe` document.
+3. In WhatsApp, choose **Attach → Document** and select **only the generated `.wwe`**. Do not select the original file or write sensitive information in a caption.
+4. The recipient downloads the `.wwe`, opens the same tool in **Decrypt** mode, enters the exact passphrase, and explicitly saves the recovered file. Only open files from people you trust.
+
+The file tool encrypts the original bytes and filename, not a WhatsApp-compressed version. It works with audio recorded separately and saved as a file; **it does not intercept WhatsApp's microphone button, voice notes, ordinary attachments, or captions.** Normal attachments receive WhatsApp's own protection, not this additional layer. You can forward a `.wwe` between devices without decrypting it first.
+
+The file tool runs on an extension page, not inside WhatsApp. It does not store passphrases or make network requests. The v1 binary envelope is `WWEF | 0x01 | 16-byte salt | 12-byte IV | ciphertext and 16-byte tag`. The header is authenticated as AES-GCM additional data. The encrypted body is `2-byte big-endian filename length | UTF-8 filename | file bytes`. It derives a 256-bit AES-GCM key with PBKDF2-HMAC-SHA-256 (600,000 iterations), using a fresh salt and IV per file. Passphrases are encoded as entered (spaces matter); unsafe download names are sanitized. WhatsApp can still see the `.wwe` filename and approximate size, timing, and participants. Decrypted files and the originals already on disk are not protected by this tool.
+
+## Text messages
+
+- Enter the same private key in each person's chat controls and click out of the key field to save. Turn on **Encrypt** before sending and **Decrypt** to display marked text. A blue outline marks encrypted messages. The settings are remembered per chat on that installation.
+- New encrypted text cannot use the old hardcoded demo key. Older demo messages can still decode when the chat key is blank; treat them as non-confidential. The existing `WWE1` wire format is unchanged.
+- **The text tool is weaker than the file tool:** it puts the key and plaintext in the WhatsApp Web page, uses page-local storage, and matches chat titles. Page scripts can read the key and plaintext, duplicate titles may share settings, and WhatsApp updates can break send detection. Test with non-sensitive text after updates. If WhatsApp Web itself is in your threat model, don't use the text tool for sensitive messages.
+- Neither feature verifies who sent a message independently of the shared secret. There is no forward secrecy: someone who later gets the secret can decrypt retained ciphertext. Keep it out of WhatsApp messages, repository files, and screenshots.
+
+## Windows and Android
+
+The existing WebView companions load WhatsApp Web and reuse the text content script. **They do not currently include the extension's file-tool page.** They do not modify the native WhatsApp apps.
+
+**Windows:** Install the .NET 8 SDK and Microsoft Edge WebView2 Runtime, then run:
+
+```powershell
+dotnet run --project .\windows_companion\WhatsAppWebEncrypt.Desktop.csproj
+```
+
+To distribute the wrapper, use `dotnet publish .\windows_companion\WhatsAppWebEncrypt.Desktop.csproj -c Release -r win-x64 --self-contained false`. Keep the copied `content.js` beside the executable.
+
+**Android (experimental text wrapper):** With JDK 17 and Android SDK 35, build the APK using:
+
+```powershell
+Set-Location android_companion
+.\gradlew.bat assembleDebug
+```
+
+The debug APK is under `android_companion/app/build/outputs/apk/debug/`. Set the local SDK path via `android_companion/local.properties` if needed. WhatsApp Web may reject the WebView, and device linking may be awkward. Chrome for Android cannot load the desktop unpacked extension. For Android file support, the recommended next step is a signed companion that uses the Android share sheet and system file picker (`.wwe` in, authenticated file out), while leaving WhatsApp untouched. For now you can transfer `.wwe` documents via Android WhatsApp and encrypt/decrypt on desktop.
+
+## Development
+
+```powershell
+node --test tests/*.test.mjs
+.\package-extension.ps1
+```
+
+Use Node.js 24 for the tests. The ZIP is written to `dist/`. Before relying on the extension, do a two-account smoke test with disposable photos, videos, and audio: send each as a `.wwe` document and compare the recovered bytes with the original. Check that wrong passphrases yield no download and that an enabled text chat without a key does not send plaintext.
+
+### Priorities
+
+1. Move text encryption and key entry out of the WhatsApp page. Replace title-based settings with explicit conversation/key selection before adding automatic routing.
+2. Make sharing and rotation easier: generate random secrets, support in-person QR exchange, and design key changes so both sides can recognize which secret to use without sharing it in the chat.
+3. Build the Android share-sheet companion with the same file format. Add cross-device test fixtures and explore larger-file support only after reviewing a vetted streaming format.

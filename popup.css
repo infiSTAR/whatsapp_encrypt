@@ -1,0 +1,66 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 280px;
+  margin: 0;
+  color: #17201d;
+  background: #f7f9f5;
+  font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+main {
+  padding: 16px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+.warning {
+  margin-bottom: 0;
+  padding-top: 10px;
+  border-top: 1px solid #d7ded8;
+  color: #7a361f;
+}
+
+.file-page {
+  width: min(100%, 560px);
+  margin: 24px auto;
+}
+
+.file-page fieldset {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  margin: 16px 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.file-page button,
+.file-page select,
+.file-page input[type="password"] {
+  padding: 8px;
+  font: inherit;
+}
+
+#download {
+  display: inline-block;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+#download[hidden] {
+  display: none;
+}
