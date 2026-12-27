@@ -1,6 +1,6 @@
 # Privacy Policy / Datenschutzerklärung
 
-Applies to the **WhatsApp Web Encrypt** browser extension, version 0.4.3. Last updated: 27 December 2026. [Deutsch](#deutsch)
+Applies to the **WhatsApp Web Encrypt** browser extension, versions 0.4.3 and 0.4.4. Last updated: 27 December 2026. [Deutsch](#deutsch)
 
 ## English
 
@@ -16,7 +16,7 @@ Applies to the **WhatsApp Web Encrypt** browser extension, version 0.4.3. Last u
 
 ## Deutsch
 
-Diese Erklärung gilt für die Browser-Erweiterung **WhatsApp Web Encrypt**, Version 0.4.3. Stand: 27. Dezember 2026.
+Diese Erklärung gilt für die Browser-Erweiterung **WhatsApp Web Encrypt**, Versionen 0.4.3 und 0.4.4. Stand: 27. Dezember 2026.
 
 **Herausgeber:** infiSTAR. Für Datenschutzfragen steht der [GitHub-Issue-Tracker des Projekts](https://github.com/infiSTAR/whatsapp_encrypt/issues/new) zur Verfügung. Issues sind öffentlich; bitte dort keine Nachrichten, Dateien, Schlüssel oder sonstigen personenbezogenen Daten posten.
 

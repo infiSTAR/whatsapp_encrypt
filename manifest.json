@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Web Encrypt",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Adds shared-key encryption for WhatsApp Web messages and manually shared files.",
   "icons": {
     "16": "icons/chat-lock-16.png",
@@ -10,9 +10,6 @@
     "128": "icons/chat-lock-128.png"
   },
   "permissions": [],
-  "host_permissions": [
-    "https://web.whatsapp.com/*"
-  ],
   "content_scripts": [
     {
       "matches": [
