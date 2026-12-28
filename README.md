@@ -4,6 +4,8 @@
 
 An unofficial browser extension that adds a shared-secret layer on top of WhatsApp Web. Use it with someone you can exchange a secret with in person or through a separate trusted channel. It is not affiliated with WhatsApp or Meta. This is a prototype, not an audited security product.
 
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/whatsapp-web-encrypt/bdojcnimnhokeboaicfhpabmakcjmhia)** — the recommended way to install on Chrome.
+
 [Privacy policy / Datenschutzerklärung](PRIVACY.md)
 
 ## Screenshots
@@ -18,7 +20,9 @@ The demo chat uses fictional data. The extension generates the ciphertext and de
 
 ## Install on desktop
 
-**Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. Reload `https://web.whatsapp.com`. After updating the project, reload both the extension and the WhatsApp Web tab.
+**Chrome (recommended):** Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/whatsapp-web-encrypt/bdojcnimnhokeboaicfhpabmakcjmhia), click **Add to Chrome**, then open or reload `https://web.whatsapp.com`. No Developer mode is required, and Chrome installs store updates automatically.
+
+**Chrome (alternative for development or local testing):** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the project folder. After changing the local files, reload both the extension and the WhatsApp Web tab. If you already installed the store version, disable it before testing the unpacked copy so both do not run in the same tab.
 
 **Firefox desktop 140+:** Build the Firefox ZIP using `./package-extension.ps1 -Browser Firefox`, then open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated ZIP. Temporary installs disappear on restart. The Firefox package does not run in private windows. Firefox for Android is not a tested release target.
 
@@ -28,11 +32,9 @@ Upload `dist/whatsapp-web-encrypt-<version>-firefox.zip` in the [Mozilla Add-ons
 
 For reviewer testing, open a linked WhatsApp Web session, set a custom key in a test chat, turn on **Encrypt**, and send a non-sensitive test message. With **Decrypt** off it should show a `WWE1` payload; turning it on should display the original. The toolbar's separate file tool can be tested without signing in to WhatsApp: encrypt a small sample file, then decrypt the resulting `.wwe` with the same passphrase and compare it with the original.
 
-### Chrome Web Store distribution
+### Chrome Web Store distribution (maintainers)
 
-Once a release is listed in the Chrome Web Store, users can install it from the store without Developer mode. A ZIP or `.crx` sent directly is not a Developer-mode-free installer for ordinary Chrome on Windows.
-
-To prepare a submission, run `./package-extension.ps1` in PowerShell and upload the generated `dist/whatsapp-web-encrypt-<version>.zip` to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The repository's visibility and the store listing's visibility are independent. See [Chrome's distribution documentation](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+To prepare an update, run `./package-extension.ps1` in PowerShell and submit the generated `dist/whatsapp-web-encrypt-<version>.zip` for the existing item in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The ZIP is a submission package, not the recommended way for users to install the extension.
 
 ## Files: photos, videos, and audio
 
